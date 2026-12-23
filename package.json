@@ -2,7 +2,7 @@
     "name": "cool-uwm",
     "displayName": "language-cool-uwm",
     "description": "(UWM) Cool (Classroom Object Oriented Language) language support for vscode",
-    "version": "0.0.5",
+    "version": "0.0.6",
     "publisher": "amir734jj",
     "engines": {
         "vscode": "^1.75.0"
@@ -14,17 +14,26 @@
     "main": "./out/extension",
     "activationEvents": [],
     "contributes": {
-        "languages": [{
-            "id": "cool",
-            "aliases": ["COOL", "cool"],
-            "extensions": [".cool"],
-            "configuration": "./cool.configuration.json"
-        }],
-        "grammars": [{
-            "language": "cool",
-            "scopeName": "source.cool",
-            "path": "./syntaxes/cool.json"
-        }]
+        "languages": [
+            {
+                "id": "cool",
+                "aliases": [
+                    "COOL",
+                    "cool"
+                ],
+                "extensions": [
+                    ".cool"
+                ],
+                "configuration": "./cool.configuration.json"
+            }
+        ],
+        "grammars": [
+            {
+                "language": "cool",
+                "scopeName": "source.cool",
+                "path": "./syntaxes/cool.json"
+            }
+        ]
     },
     "scripts": {
         "compile": "tsc -p ./",
@@ -34,13 +43,13 @@
         "vscode:prepublish": "npm run bundle"
     },
     "devDependencies": {
-        "@types/node": "^20.0.0",
-        "@types/vscode": "^1.75.0",
-        "@vscode/vsce": "^3.0.0",
-        "esbuild": "^0.25.0",
-        "typescript": "^5.0.0"
+        "@types/node": "^20.19.43",
+        "@types/vscode": "^1.150.0",
+        "@vscode/vsce": "^3.9.2",
+        "esbuild": "^0.25.12",
+        "typescript": "^5.9.3"
     },
     "dependencies": {
-        "vscode-languageclient": "^9.0.0"
+        "vscode-languageclient": "^9.0.1"
     }
 }
