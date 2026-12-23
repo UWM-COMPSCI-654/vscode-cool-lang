@@ -76,7 +76,7 @@ jobs:
         run: server/linux-x64/Cli --help
 
       - name: Package extension
-        run: npx --no-install vsce package --out cool-uwm.vsix
+        run: npx --no-install vsce package --no-dependencies --out cool-uwm.vsix
 
       - name: Verify packaged servers
         shell: bash
