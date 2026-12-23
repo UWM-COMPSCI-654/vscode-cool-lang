@@ -1,0 +1,152 @@
+name: Build VSIX
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-vsix-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out extension
+        uses: actions/checkout@v4
+
+      - name: Check out compiler
+        uses: actions/checkout@v4
+        with:
+          repository: UWM-COMPSCI-654/cool-dotnet
+          path: cool-dotnet
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install extension dependencies
+        run: npm ci
+
+      - name: Install Obfuscar
+        working-directory: cool-dotnet
+        run: dotnet tool restore
+
+      - name: Build and package servers
+        working-directory: cool-dotnet
+        shell: bash
+        run: |
+          set -euo pipefail
+          for rid in linux-x64 linux-arm64 win-x64 osx-x64 osx-arm64; do
+            dotnet build Cli/Cli.csproj -c Release -r "$rid" --self-contained true \
+              -p:DebugType=none -p:DebugSymbols=false
+
+            build_dir="Cli/bin/Release/net10.0/$rid"
+            cp obfuscar.xml "$build_dir/obfuscar.xml"
+            pushd "$build_dir"
+            dotnet tool run obfuscar.console -- -s obfuscar.xml
+            test -d obfuscated
+            cp obfuscated/*.dll .
+            popd
+
+            dotnet publish Cli/Cli.csproj -c Release -r "$rid" --self-contained true \
+              -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true \
+              -p:DebugType=none -p:DebugSymbols=false --no-build \
+              -o "$GITHUB_WORKSPACE/server/$rid"
+          done
+          chmod +x "$GITHUB_WORKSPACE"/server/{linux-x64,linux-arm64,osx-x64,osx-arm64}/Cli
+
+      - name: Check Linux server startup
+        run: server/linux-x64/Cli --help
+
+      - name: Package extension
+        run: npx --no-install vsce package --out cool-uwm.vsix
+
+      - name: Verify packaged servers
+        shell: bash
+        run: |
+          set -euo pipefail
+          unzip -Z1 cool-uwm.vsix > vsix-contents.txt
+          for rid in linux-x64 linux-arm64 win-x64 osx-x64 osx-arm64; do
+            binary=Cli
+            if [[ "$rid" == win-x64 ]]; then binary=Cli.exe; fi
+            grep -Fx "extension/server/$rid/$binary" vsix-contents.txt
+          done
+          if grep -q '^extension/cool-dotnet/' vsix-contents.txt; then
+            echo "Compiler checkout must not be included in the VSIX" >&2
+            exit 1
+          fi
+
+      - name: Upload VSIX
+        uses: actions/upload-artifact@v4
+        with:
+          name: cool-uwm-vsix
+          path: cool-uwm.vsix
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+  publish-github:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: publish-github
+      cancel-in-progress: false
+
+    steps:
+      - name: Download built VSIX
+        uses: actions/download-artifact@v4
+        with:
+          name: cool-uwm-vsix
+
+      - name: Upload latest GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Latest Build
+          files: cool-uwm.vsix
+
+  publish-marketplace:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: publish-marketplace
+      cancel-in-progress: false
+
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Download built VSIX
+        uses: actions/download-artifact@v4
+        with:
+          name: cool-uwm-vsix
+
+      - name: Publish new version to Visual Studio Marketplace
+        run: npm exec --yes --package=@vscode/vsce@latest -- vsce publish --oidc --skip-duplicate --packagePath cool-uwm.vsix
