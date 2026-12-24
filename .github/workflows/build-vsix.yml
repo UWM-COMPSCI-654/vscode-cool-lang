@@ -69,8 +69,9 @@ jobs:
             cp obfuscated/*.dll .
             popd
 
+            # netcoredbg hangs on Windows when it launches the single-file CLI as the debuggee.
             dotnet publish cool-dotnet/Cli/Cli.csproj -c Release -r "$rid" --self-contained true \
-              -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true \
+              -p:PublishSingleFile=false \
               -p:DebugType=none -p:DebugSymbols=false --no-build \
               -o "$GITHUB_WORKSPACE/server/$rid"
           done
@@ -138,7 +139,9 @@ jobs:
           for rid in linux-x64 linux-arm64 win-x64 osx-x64 osx-arm64; do
             binary=Cli
             if [[ "$rid" == win-x64 ]]; then binary=Cli.exe; fi
-            grep -Fx "extension/server/$rid/$binary" vsix-contents.txt
+            for file in "$binary" Cli.dll Cli.deps.json Cli.runtimeconfig.json; do
+              grep -Fx "extension/server/$rid/$file" vsix-contents.txt
+            done
           done
           for file in server/*/netcoredbg/*; do
             grep -Fx "extension/$file" vsix-contents.txt
