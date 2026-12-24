@@ -1,0 +1,5 @@
+3.2.0-1092
+linux-x64 netcoredbg-linux-amd64.tar.gz 080eb3b2d2152465f599d3b33d1ee6e747794e11cc0a3773ec689f5e5f2c5afa
+linux-arm64 netcoredbg-linux-arm64.tar.gz 065ff49badec8a695dbea2de6ab6a330c774a191e426a217ab8cc05250627ccb
+osx-arm64 netcoredbg-osx-arm64.zip f4fa33b3ff874910cc184b4bb3b9c56d0abdf5c6521cee0b144d7c6e4a6e59ea
+win-x64 netcoredbg-win64.zip 3c410a45fa502415203a94fcb88654af65bf8e3dac158a5527a722e7a6b9274a

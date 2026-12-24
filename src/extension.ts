@@ -34,7 +34,17 @@ export async function activate(context: ExtensionContext): Promise<void> {
 
     context.subscriptions.push(
         debug.registerDebugAdapterDescriptorFactory('cool', {
-            createDebugAdapterDescriptor: () => new DebugAdapterExecutable(cliBinary, ['dap']),
+            createDebugAdapterDescriptor: () => {
+                const debuggerName = process.platform === 'win32' ? 'netcoredbg.exe' : 'netcoredbg';
+                const bundledDebugger = context.asAbsolutePath(
+                    path.join('server', getPlatformDir(), 'netcoredbg', debuggerName),
+                );
+                const debuggerPath = process.env.COOL_DEBUGGER ||
+                    (fs.existsSync(bundledDebugger) ? bundledDebugger : undefined);
+                return new DebugAdapterExecutable(cliBinary, ['dap'], debuggerPath
+                    ? { env: { COOL_DEBUGGER: debuggerPath } }
+                    : undefined);
+            },
         }),
         debug.registerDebugConfigurationProvider('cool', {
             resolveDebugConfiguration(_folder, config) {
