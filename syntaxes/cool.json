@@ -31,7 +31,7 @@
           "name": "support.class.cool"
         },
         {
-          "match": "\\b(abort|charAt|concat|equals|get_arg|get_argc|hashCode|in|in_any|indexOf|is_null|length|out|out_any|out_string|resize|set|substring|symbol|symbol_name|toString)\\b",
+          "match": "\\b(abort|charAt|concat|equals|get_arg|get_argc|hashCode|in|in_any|indexOf|is_null|length|out|out_any|out_string|resize|set|substring|symbol|symbol_name|toString)\\b(?=\\s*\\()",
           "name": "support.function.cool"
         }
       ]
@@ -39,7 +39,7 @@
     "class": {
       "patterns": [
         {
-          "match": "^\\s*(class)\\b\\s+([A-Za-z_]\\w*)",
+          "match": "\\b(class)\\b\\s+([A-Za-z_]\\w*)",
           "captures": {
             "1": {
               "name": "storage.type.class.cool"
@@ -50,30 +50,13 @@
           }
         },
         {
-          "match": "\\b(extends)\\s+([A-Za-z_]\\w*)",
+          "match": "\\b(extends)\\s+((?!native\\b)[A-Za-z_]\\w*)",
           "captures": {
             "1": {
               "name": "storage.modifier.cool"
             },
             "2": {
               "name": "entity.other.inherited-class.cool"
-            }
-          }
-        },
-        {
-          "match": "\\b(var)\\s+([A-Za-z_]\\w*)\\s*(:)\\s*([A-Za-z_]\\w*)",
-          "captures": {
-            "1": {
-              "name": "storage.modifier.cool"
-            },
-            "2": {
-              "name": "variable.parameter.cool"
-            },
-            "3": {
-              "name": "punctuation.separator.colon.cool"
-            },
-            "4": {
-              "name": "storage.type.cool"
             }
           }
         }
@@ -97,19 +80,19 @@
           "include": "#class"
         },
         {
-          "include": "#builtins"
-        },
-        {
           "include": "#method"
         },
         {
-          "include": "#keywords"
+          "include": "#type_context"
         },
         {
           "include": "#declarations"
         },
         {
-          "include": "#type_context"
+          "include": "#keywords"
+        },
+        {
+          "include": "#builtins"
         },
         {
           "include": "#member_access"
@@ -154,7 +137,7 @@
           "name": "constant.language.cool"
         },
         {
-          "match": "-?\\b[0-9]+(?:_[0-9]+)*\\b",
+          "match": "\\b[0-9]+\\b",
           "name": "constant.numeric.cool"
         }
       ]
@@ -162,12 +145,17 @@
     "strings": {
       "patterns": [
         {
+          "begin": "\"\"\"",
+          "end": "\"\"\"",
+          "name": "string.quoted.triple.cool"
+        },
+        {
           "begin": "\"",
-          "end": "\"",
+          "end": "\"|$",
           "name": "string.quoted.double.cool",
           "patterns": [
             {
-              "match": "\\\\(?:n|t|b|c|v|f|r|\\\\|\")",
+              "match": "\\\\(?:n|t|b|f|r|\\\\|\")",
               "name": "constant.character.escape.cool"
             }
           ]
@@ -181,7 +169,7 @@
           "name": "keyword.control.cool"
         },
         {
-          "match": "\\b(native|override)\\b",
+          "match": "\\b(extends|native|override)\\b",
           "name": "storage.modifier.cool"
         },
         {
@@ -226,23 +214,17 @@
           "name": "punctuation.section.parens.begin.cool"
         }
       },
-      "end": "(\\))\\s*(?:(:)\\s*([A-Za-z_]\\w*))?\\s*(=)",
+      "end": "(\\))|(?=[;{}=])|(?=^\\s*(?:override\\s+)?(?:def|class)\\b)",
       "endCaptures": {
         "1": {
           "name": "punctuation.section.parens.end.cool"
-        },
-        "2": {
-          "name": "punctuation.separator.colon.cool"
-        },
-        "3": {
-          "name": "storage.type.return.cool"
-        },
-        "4": {
-          "name": "keyword.operator.assignment.cool"
         }
       },
       "name": "meta.method.cool",
       "patterns": [
+        {
+          "include": "#comments"
+        },
         {
           "include": "#parameter"
         }
@@ -291,7 +273,7 @@
           }
         },
         {
-          "match": "\\b(case)\\s+([A-Za-z_]\\w*)(?:\\s*(:)\\s*([A-Za-z_]\\w*))?",
+          "match": "\\b(case)\\s+((?!null\\b)[A-Za-z_]\\w*)\\s*(:)\\s*([A-Za-z_]\\w*)",
           "captures": {
             "1": {
               "name": "keyword.control.cool"
@@ -346,11 +328,11 @@
     "operators": {
       "patterns": [
         {
-          "match": "(<=|>=|==|!=|=>|<-|[+\\-*\\/%=<>])",
+          "match": "(<=|==|!=|=>|[!+\\-*/=<])",
           "name": "keyword.operator.cool"
         },
         {
-          "match": "[{}()[\\],;:]",
+          "match": "[(),;:]|\\[|\\]",
           "name": "punctuation.section.cool"
         }
       ]
