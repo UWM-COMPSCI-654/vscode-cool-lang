@@ -13,8 +13,8 @@
     "block": {
       "patterns": [
         {
-          "begin": "{",
-          "end": "}",
+          "begin": "\\{",
+          "end": "\\}",
           "name": "meta.block.cool",
           "patterns": [
             {
@@ -27,87 +27,110 @@
     "builtins": {
       "patterns": [
         {
-          "match": "\\b(Int|String|Boolean|IO|Any|Unit|ArrayAny|Symbol|Statistics)\\b",
+          "match": "\\b(Int|String|Boolean|IO|Any|Unit|Nothing|Null|ArrayAny|Symbol|Statistics)\\b",
           "name": "support.class.cool"
         },
         {
-          "match": "\\b(equals|abort|out|out_string|out_any|in|length|concat|substring|is_null|toString|indexOf)\\b",
+          "match": "\\b(abort|charAt|concat|equals|get_arg|get_argc|hashCode|in|in_any|indexOf|is_null|length|out|out_any|out_string|resize|set|substring|symbol|symbol_name|toString)\\b",
           "name": "support.function.cool"
-        },
-        {
-          "match": "(self)",
-          "name": "variable.language.cool"
         }
       ]
     },
     "class": {
-      "begin": "((?i:class))\\s+(\\w+)\\((\\s*var\\s+\\w+\\s*:\\s*\\w+\\s*,?)*\\)(\\s+((?i:extends))\\s+(\\w+))?\\b",
-      "beginCaptures": {
-        "1": {
-          "name": "storage.type.cool"
-        },
-        "2": {
-          "name": "entity.name.type.class.cool"
-        },
-        "4": {
-          "name": "keyword.operator.cool"
-        },
-        "5": {
-          "name": "entity.name.type.class.cool"
-        }
-      },
-      "end": "}",
-      "name": "meta.class.cool",
       "patterns": [
         {
-          "begin": "{",
-          "end": "(?=})",
-          "name": "meta.class.body.cs",
-          "patterns": [
-            {
-              "include": "#method"
+          "match": "^\\s*(class)\\b\\s+([A-Za-z_]\\w*)",
+          "captures": {
+            "1": {
+              "name": "storage.type.class.cool"
             },
-            {
-              "include": "#code"
+            "2": {
+              "name": "entity.name.type.class.cool"
             }
-          ]
+          }
+        },
+        {
+          "match": "\\b(extends)\\s+([A-Za-z_]\\w*)",
+          "captures": {
+            "1": {
+              "name": "storage.modifier.cool"
+            },
+            "2": {
+              "name": "entity.other.inherited-class.cool"
+            }
+          }
+        },
+        {
+          "match": "\\b(var)\\s+([A-Za-z_]\\w*)\\s*(:)\\s*([A-Za-z_]\\w*)",
+          "captures": {
+            "1": {
+              "name": "storage.modifier.cool"
+            },
+            "2": {
+              "name": "variable.parameter.cool"
+            },
+            "3": {
+              "name": "punctuation.separator.colon.cool"
+            },
+            "4": {
+              "name": "storage.type.cool"
+            }
+          }
         }
       ]
     },
     "code": {
       "patterns": [
         {
-          "include": "#block"
-        },
-        {
-          "include": "#builtins"
-        },
-        {
-          "include": "#class"
-        },
-        {
           "include": "#comments"
+        },
+        {
+          "include": "#block"
         },
         {
           "include": "#constants"
         },
         {
-          "include": "#keywords"
+          "include": "#strings"
+        },
+        {
+          "include": "#class"
+        },
+        {
+          "include": "#builtins"
         },
         {
           "include": "#method"
+        },
+        {
+          "include": "#keywords"
+        },
+        {
+          "include": "#declarations"
+        },
+        {
+          "include": "#type_context"
+        },
+        {
+          "include": "#member_access"
+        },
+        {
+          "include": "#function_call"
+        },
+        {
+          "include": "#operators"
         }
       ]
     },
-		"sharp_comment": {
+    "sharp_comment": {
       "begin": "//",
-      "end": "$\\n?",
-      "name": "comment.line.sharp.cool"
+      "end": "$",
+      "name": "comment.line.double-slash.cool"
     },
     "block_comment": {
-      "begin": "\\/\\*",
-      "end": "\\*\\/\\n?",
-      "name": "comment.block.documentation.cool",
+      "begin": "/\\*",
+      "end": "\\*/",
+      "name": "comment.block.cool",
       "patterns": [
         {
           "include": "#block_comment"
@@ -116,7 +139,7 @@
     },
     "comments": {
       "patterns": [
-				{
+        {
           "include": "#sharp_comment"
         },
         {
@@ -127,20 +150,24 @@
     "constants": {
       "patterns": [
         {
-          "match": "\\b(true|false)\\b",
+          "match": "\\b(null|true|false)\\b",
           "name": "constant.language.cool"
         },
         {
-          "match": "\\b([1-9][0-9]*|0)\\b",
+          "match": "-?\\b[0-9]+(?:_[0-9]+)*\\b",
           "name": "constant.numeric.cool"
-        },
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
         {
-          "begin": "(?<!\\\\)\"",
-          "end": "(?<!\\\\)\"",
+          "begin": "\"",
+          "end": "\"",
           "name": "string.quoted.double.cool",
           "patterns": [
             {
-              "match": "\\\\(n|t|b|c|v|f|r)",
+              "match": "\\\\(?:n|t|b|c|v|f|r|\\\\|\")",
               "name": "constant.character.escape.cool"
             }
           ]
@@ -154,36 +181,177 @@
           "name": "keyword.control.cool"
         },
         {
-          "match": "\\b(extends|var|new|native|override|def)\\b",
-          "name": "keyword.operator.cool"
+          "match": "\\b(native|override)\\b",
+          "name": "storage.modifier.cool"
+        },
+        {
+          "match": "\\b(new)\\b",
+          "name": "keyword.operator.new.cool"
+        },
+        {
+          "match": "\\b(self|this|super)\\b",
+          "name": "variable.language.cool"
+        }
+      ]
+    },
+    "declarations": {
+      "patterns": [
+        {
+          "match": "\\b(var)\\s+([A-Za-z_]\\w*)",
+          "captures": {
+            "1": {
+              "name": "storage.modifier.cool"
+            },
+            "2": {
+              "name": "variable.other.cool"
+            }
+          }
+        },
+        {
+          "match": "\\b(def)\\b",
+          "name": "keyword.declaration.function.cool"
         }
       ]
     },
     "method": {
+      "begin": "\\b(def)\\s+([A-Za-z_]\\w*)\\s*(\\()",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.declaration.function.cool"
+        },
+        "2": {
+          "name": "entity.name.function.cool"
+        },
+        "3": {
+          "name": "punctuation.section.parens.begin.cool"
+        }
+      },
+      "end": "(\\))\\s*(?:(:)\\s*([A-Za-z_]\\w*))?\\s*(=)",
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.section.parens.end.cool"
+        },
+        "2": {
+          "name": "punctuation.separator.colon.cool"
+        },
+        "3": {
+          "name": "storage.type.return.cool"
+        },
+        "4": {
+          "name": "keyword.operator.assignment.cool"
+        }
+      },
+      "name": "meta.method.cool",
       "patterns": [
         {
-          "match": "\\bdef\\s+(\\w*)\\s*\\(\\s*(?:(\\w*)\\s*:\\s*(\\w*))?(?:\\s*,\\s*(\\w*)\\s*:\\s*(\\w*))*\\s*\\)\\s*:\\s*(\\w*)\\s*=\\s*",
-          "name": "meta.method.cool",
+          "include": "#parameter"
+        }
+      ]
+    },
+    "parameter": {
+      "patterns": [
+        {
+          "match": "([A-Za-z_]\\w*)\\s*(:)\\s*([A-Za-z_]\\w*)",
           "captures": {
             "1": {
-              "name": "entity.name.function.cool"
+              "name": "variable.parameter.cool"
+            },
+            "2": {
+              "name": "punctuation.separator.colon.cool"
+            },
+            "3": {
+              "name": "storage.type.cool"
+            }
+          }
+        }
+      ]
+    },
+    "type_context": {
+      "patterns": [
+        {
+          "match": "\\b(new)\\s+([A-Za-z_]\\w*)",
+          "captures": {
+            "1": {
+              "name": "keyword.operator.new.cool"
+            },
+            "2": {
+              "name": "support.class.cool"
+            }
+          }
+        },
+        {
+          "match": "(:)\\s*([A-Za-z_]\\w*)",
+          "captures": {
+            "1": {
+              "name": "punctuation.separator.colon.cool"
+            },
+            "2": {
+              "name": "storage.type.cool"
+            }
+          }
+        },
+        {
+          "match": "\\b(case)\\s+([A-Za-z_]\\w*)(?:\\s*(:)\\s*([A-Za-z_]\\w*))?",
+          "captures": {
+            "1": {
+              "name": "keyword.control.cool"
             },
             "2": {
               "name": "variable.parameter.cool"
             },
             "3": {
-              "name": "storage.type.cool"
+              "name": "punctuation.separator.colon.cool"
             },
             "4": {
-              "name": "variable.parameter.cool"
-            },
-            "5": {
-              "name": "storage.type.cool"
-            },
-            "6": {
               "name": "storage.type.cool"
             }
           }
+        }
+      ]
+    },
+    "member_access": {
+      "patterns": [
+        {
+          "match": "(\\.)([A-Za-z_]\\w*)(?=\\s*\\()",
+          "captures": {
+            "1": {
+              "name": "punctuation.accessor.cool"
+            },
+            "2": {
+              "name": "entity.name.function.member.cool"
+            }
+          }
+        },
+        {
+          "match": "(\\.)([A-Za-z_]\\w*)",
+          "captures": {
+            "1": {
+              "name": "punctuation.accessor.cool"
+            },
+            "2": {
+              "name": "variable.other.member.cool"
+            }
+          }
+        }
+      ]
+    },
+    "function_call": {
+      "patterns": [
+        {
+          "match": "\\b([A-Za-z_]\\w*)(?=\\s*\\()",
+          "name": "entity.name.function.cool"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "match": "(<=|>=|==|!=|=>|<-|[+\\-*\\/%=<>])",
+          "name": "keyword.operator.cool"
+        },
+        {
+          "match": "[{}()[\\],;:]",
+          "name": "punctuation.section.cool"
         }
       ]
     }
