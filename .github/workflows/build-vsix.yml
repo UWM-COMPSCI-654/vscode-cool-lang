@@ -36,6 +36,7 @@ jobs:
           dotnet-version: |
             8.0.x
             10.0.x
+            11.0.x
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -45,6 +46,12 @@ jobs:
 
       - name: Install extension dependencies
         run: npm ci
+
+      - name: Select compiler SDK
+        working-directory: cool-dotnet
+        run: |
+          node -e 'const fs = require("fs"); const file = "global.json"; const config = JSON.parse(fs.readFileSync(file, "utf8")); config.sdk = { ...config.sdk, version: "11.0.100", rollForward: "latestFeature" }; fs.writeFileSync(file, JSON.stringify(config, null, 2) + "\n");'
+          dotnet --version
 
       - name: Install Obfuscar
         working-directory: cool-dotnet
@@ -59,7 +66,7 @@ jobs:
             dotnet build Cli/Cli.csproj -c Release -r "$rid" --self-contained true \
               -p:DebugType=none -p:DebugSymbols=false
 
-            build_dir="Cli/bin/Release/net10.0/$rid"
+            build_dir="Cli/bin/Release/net11.0/$rid"
             cp obfuscar.xml "$build_dir/obfuscar.xml"
             pushd "$build_dir"
             dotnet tool run obfuscar.console -- -s obfuscar.xml
