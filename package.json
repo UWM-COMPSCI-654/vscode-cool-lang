@@ -2,7 +2,7 @@
     "name": "cool-uwm",
     "displayName": "language-cool-uwm",
     "description": "(UWM) Cool (Classroom Object Oriented Language) language support for vscode",
-    "version": "0.0.8",
+    "version": "0.0.9",
     "publisher": "amir734jj",
     "engines": {
         "vscode": "^1.75.0"
@@ -83,10 +83,14 @@
             {
                 "type": "cool",
                 "label": "COOL",
-                "languages": ["cool"],
+                "languages": [
+                    "cool"
+                ],
                 "configurationAttributes": {
                     "launch": {
-                        "required": ["program"],
+                        "required": [
+                            "program"
+                        ],
                         "properties": {
                             "program": {
                                 "type": "string",
@@ -117,11 +121,20 @@
     "devDependencies": {
         "@types/node": "^20.19.43",
         "@types/vscode": "~1.75.0",
-        "@vscode/vsce": "^3.9.2",
+        "@vscode/vsce": "^4.1.1",
         "esbuild": "^0.25.12",
         "typescript": "^5.9.3"
     },
     "dependencies": {
         "vscode-languageclient": "^9.0.1"
+    },
+    "overrides": {
+        "@vscode/vsce": {
+            "minimatch": "^11.0.22"
+        }
+    },
+    "allowScripts": {
+        "esbuild@0.25.12": true,
+        "@vscode/vsce-sign@2.1.1": true
     }
 }
