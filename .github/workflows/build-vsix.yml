@@ -47,34 +47,29 @@ jobs:
       - name: Install extension dependencies
         run: npm ci
 
-      - name: Select compiler SDK
-        working-directory: cool-dotnet
-        run: |
-          node -e 'const fs = require("fs"); const file = "global.json"; const config = JSON.parse(fs.readFileSync(file, "utf8")); config.sdk = { ...config.sdk, version: "11.0.100", rollForward: "latestFeature" }; fs.writeFileSync(file, JSON.stringify(config, null, 2) + "\n");'
-          dotnet --version
-
       - name: Install Obfuscar
-        working-directory: cool-dotnet
-        run: dotnet tool restore
+        run: |
+          version=$(jq -er '.tools["obfuscar.globaltool"].version' cool-dotnet/.config/dotnet-tools.json)
+          dotnet tool install obfuscar.globaltool --version "$version" --tool-path "$RUNNER_TEMP/cool-dotnet-tools"
 
       - name: Build and package servers
-        working-directory: cool-dotnet
+        # Run from the workspace root to select its SDK instead of the compiler's.
         shell: bash
         run: |
           set -euo pipefail
           for rid in linux-x64 linux-arm64 win-x64 osx-x64 osx-arm64; do
-            dotnet build Cli/Cli.csproj -c Release -r "$rid" --self-contained true \
+            dotnet build cool-dotnet/Cli/Cli.csproj -c Release -r "$rid" --self-contained true \
               -p:DebugType=none -p:DebugSymbols=false
 
-            build_dir="Cli/bin/Release/net11.0/$rid"
-            cp obfuscar.xml "$build_dir/obfuscar.xml"
+            build_dir="cool-dotnet/Cli/bin/Release/net11.0/$rid"
+            cp cool-dotnet/obfuscar.xml "$build_dir/obfuscar.xml"
             pushd "$build_dir"
-            dotnet tool run obfuscar.console -- -s obfuscar.xml
+            "$RUNNER_TEMP/cool-dotnet-tools/obfuscar.console" -s obfuscar.xml
             test -d obfuscated
             cp obfuscated/*.dll .
             popd
 
-            dotnet publish Cli/Cli.csproj -c Release -r "$rid" --self-contained true \
+            dotnet publish cool-dotnet/Cli/Cli.csproj -c Release -r "$rid" --self-contained true \
               -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true \
               -p:DebugType=none -p:DebugSymbols=false --no-build \
               -o "$GITHUB_WORKSPACE/server/$rid"

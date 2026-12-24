@@ -4,6 +4,7 @@ cool-dotnet/**
 src/**
 scripts/**
 tsconfig.json
+global.json
 node_modules/**
 out/maps/**
 *.map
