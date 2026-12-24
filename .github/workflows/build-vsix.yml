@@ -69,7 +69,6 @@ jobs:
             cp obfuscated/*.dll .
             popd
 
-            # netcoredbg hangs on Windows when it launches the single-file CLI as the debuggee.
             dotnet publish cool-dotnet/Cli/Cli.csproj -c Release -r "$rid" --self-contained true \
               -p:PublishSingleFile=false \
               -p:DebugType=none -p:DebugSymbols=false --no-build \
@@ -80,58 +79,10 @@ jobs:
       - name: Check Linux server startup
         run: server/linux-x64/Cli --help
 
-      - name: Bundle netcoredbg
-        shell: bash
-        run: |
-          set -euo pipefail
-          exec 3< .github/netcoredbg.lock
-          read -r version <&3
-
-          notice() {
-            printf '\n--- %s ---\n' "$1"
-            curl --fail --silent --show-error --location --retry 3 \
-              "https://raw.githubusercontent.com/$1"
-          }
-          {
-            notice "Samsung/netcoredbg/$version/LICENSE"
-            for license in catch2/LICENSE.txt json/LICENSE.MIT libelfin/LICENSE linenoise-ng/LICENSE; do
-              notice "Samsung/netcoredbg/$version/third_party/$license"
-            done
-            notice 'dotnet/roslyn/3d56c95bad984d562e02812340f7f0b9c7d11723/License.txt'
-            notice 'dotnet/roslyn/3d56c95bad984d562e02812340f7f0b9c7d11723/THIRD-PARTY-NOTICES.txt'
-            notice 'dotnet/diagnostics/0efbec1d64a1f8c2e950e0b89b6e0b9b1a2b2259/LICENSE.TXT'
-            notice 'dotnet/diagnostics/0efbec1d64a1f8c2e950e0b89b6e0b9b1a2b2259/THIRD-PARTY-NOTICES.TXT'
-            notice 'dotnet/runtime/v10.0.0/LICENSE.TXT'
-            notice 'dotnet/runtime/v10.0.0/THIRD-PARTY-NOTICES.TXT'
-          } > "$RUNNER_TEMP/netcoredbg-notices.txt"
-
-          while read -r rid filename sha256 <&3; do
-            archive="$RUNNER_TEMP/$filename"
-            curl --fail --silent --show-error --location --retry 3 \
-              "https://github.com/Samsung/netcoredbg/releases/download/$version/$filename" \
-              --output "$archive"
-            printf '%s  %s\n' "$sha256" "$archive" | sha256sum --check
-
-            platform_dir="server/$rid"
-            debugger_dir="$platform_dir/netcoredbg"
-            mkdir -p "$platform_dir"
-            case "$filename" in
-              *.zip) unzip -q "$archive" 'netcoredbg/*' -d "$platform_dir" ;;
-              *.tar.gz) tar -xzf "$archive" -C "$platform_dir" ;;
-              *) echo "Unsupported debugger archive: $filename" >&2; exit 1 ;;
-            esac
-            if [[ "$rid" == win-x64 ]]; then
-              test -f "$debugger_dir/netcoredbg.exe"
-            else
-              chmod +x "$debugger_dir/netcoredbg"
-            fi
-            cp "$RUNNER_TEMP/netcoredbg-notices.txt" "$debugger_dir/ThirdPartyNotices.txt"
-          done
-
       - name: Package extension
         run: npx --no-install vsce package --no-dependencies --out cool-uwm.vsix
 
-      - name: Verify packaged servers and debugger
+      - name: Verify packaged servers
         shell: bash
         run: |
           set -euo pipefail
@@ -142,9 +93,6 @@ jobs:
             for file in "$binary" Cli.dll Cli.deps.json Cli.runtimeconfig.json; do
               grep -Fx "extension/server/$rid/$file" vsix-contents.txt
             done
-          done
-          for file in server/*/netcoredbg/*; do
-            grep -Fx "extension/$file" vsix-contents.txt
           done
           if grep -q '^extension/cool-dotnet/' vsix-contents.txt; then
             echo "Compiler checkout must not be included in the VSIX" >&2

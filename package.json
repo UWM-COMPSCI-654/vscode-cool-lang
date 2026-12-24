@@ -13,7 +13,7 @@
     "repository": "https://github.com/UWM-COMPSCI-654/vscode-cool-lang",
     "main": "./out/extension",
     "activationEvents": [
-        "onDebugResolve:cool"
+        "onLanguage:cool"
     ],
     "contributes": {
         "languages": [
@@ -34,80 +34,6 @@
                 "language": "cool",
                 "scopeName": "source.cool",
                 "path": "./syntaxes/cool.json"
-            }
-        ],
-        "breakpoints": [
-            {
-                "language": "cool"
-            }
-        ],
-        "commands": [
-            {
-                "command": "cool.runFile",
-                "title": "Run COOL File",
-                "category": "COOL",
-                "icon": "$(play)"
-            },
-            {
-                "command": "cool.debugFile",
-                "title": "Debug COOL File",
-                "category": "COOL",
-                "icon": "$(debug-alt)"
-            }
-        ],
-        "menus": {
-            "editor/title/run": [
-                {
-                    "command": "cool.runFile",
-                    "when": "resourceLangId == cool",
-                    "group": "navigation@1"
-                },
-                {
-                    "command": "cool.debugFile",
-                    "when": "resourceLangId == cool",
-                    "group": "navigation@2"
-                }
-            ],
-            "commandPalette": [
-                {
-                    "command": "cool.runFile",
-                    "when": "editorLangId == cool"
-                },
-                {
-                    "command": "cool.debugFile",
-                    "when": "editorLangId == cool"
-                }
-            ]
-        },
-        "debuggers": [
-            {
-                "type": "cool",
-                "label": "COOL",
-                "languages": [
-                    "cool"
-                ],
-                "configurationAttributes": {
-                    "launch": {
-                        "required": [
-                            "program"
-                        ],
-                        "properties": {
-                            "program": {
-                                "type": "string",
-                                "description": "Path to the COOL file to launch.",
-                                "default": "${file}"
-                            }
-                        }
-                    }
-                },
-                "initialConfigurations": [
-                    {
-                        "type": "cool",
-                        "request": "launch",
-                        "name": "Launch COOL",
-                        "program": "${file}"
-                    }
-                ]
             }
         ]
     },

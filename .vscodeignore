@@ -1,6 +1,7 @@
 .vscode/**
 .github/**
 cool-dotnet/**
+server/**/netcoredbg/**
 src/**
 scripts/**
 tsconfig.json
